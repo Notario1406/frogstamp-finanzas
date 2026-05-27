@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FROGSTAMP — Finanzas</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+</head>
+<body>
+
+  <!-- ── Login ── -->
+  <div id="login-screen">
+    <div class="login-card">
+      <div class="login-logo">🐸</div>
+      <h1>FROGSTAMP</h1>
+      <p class="login-subtitle">Sistema Financiero</p>
+      <form id="login-form">
+        <input type="email" id="login-email" placeholder="Email" autocomplete="email" required>
+        <input type="password" id="login-password" placeholder="Contraseña" autocomplete="current-password" required>
+        <button type="submit" class="btn-neon" id="login-btn">Ingresar</button>
+        <p id="login-error" class="error-msg"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ── App principal ── -->
+  <div id="main-app" class="hidden">
+
+    <button id="menu-toggle">☰</button>
+
+    <nav id="sidebar">
+      <div class="nav-brand">
+        <span>🐸</span>
+        <span class="brand-name">FROGSTAMP</span>
+      </div>
+      <ul class="nav-links">
+        <li><button class="nav-btn active" data-section="dashboard">📊 Dashboard</button></li>
+        <li><button class="nav-btn" data-section="productos">👕 Productos</button></li>
+        <li><button class="nav-btn" data-section="ventas">💰 Ventas</button></li>
+        <li><button class="nav-btn" data-section="gastos">📋 Gastos</button></li>
+        <li><button class="nav-btn" data-section="reportes">📈 Reportes</button></li>
+        <li><button class="nav-btn" data-section="configuracion">⚙️ Config</button></li>
+      </ul>
+      <button id="logout-btn" class="btn-logout">Cerrar sesión</button>
+    </nav>
+
+    <main id="content">
+
+      <!-- Dashboard -->
+      <section id="section-dashboard" class="section active">
+        <div class="section-header">
+          <h2>Dashboard</h2>
+          <div class="month-nav">
+            <button id="dash-prev" class="month-btn">‹</button>
+            <span id="dash-label" class="month-label">—</span>
+            <button id="dash-next" class="month-btn">›</button>
+          </div>
+        </div>
+        <div id="dashboard-content"><div class="loading">Cargando...</div></div>
+      </section>
+
+      <!-- Productos -->
+      <section id="section-productos" class="section">
+        <div class="section-header">
+          <h2>Productos</h2>
+          <button class="btn-neon" id="btn-add-producto">+ Agregar</button>
+        </div>
+        <div id="producto-form-wrap" class="form-card hidden">
+          <h3 id="producto-form-title">Nuevo producto</h3>
+          <form id="producto-form">
+            <input type="hidden" id="producto-id">
+            <div class="form-group">
+              <label>Nombre *</label>
+              <input type="text" id="producto-nombre" placeholder="Ej: Remera Light" required>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Precio de venta (Gs) *</label>
+                <input type="number" id="producto-precio" min="0" placeholder="0" required>
+              </div>
+              <div class="form-group">
+                <label>Costo total (Gs) *</label>
+                <input type="number" id="producto-costo" min="0" placeholder="0" required>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn-neon">Guardar</button>
+              <button type="button" class="btn-ghost" id="cancel-producto">Cancelar</button>
+            </div>
+          </form>
+        </div>
+        <div id="productos-list"></div>
+      </section>
+
+      <!-- Ventas -->
+      <section id="section-ventas" class="section">
+        <div class="section-header"><h2>Ventas</h2></div>
+        <div class="form-card">
+          <h3>Registrar venta</h3>
+          <form id="venta-form">
+            <div class="form-row">
+              <div class="form-group" style="flex:2">
+                <label>Producto *</label>
+                <select id="venta-producto" required>
+                  <option value="">Seleccioná un producto</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Cantidad *</label>
+                <input type="number" id="venta-cantidad" min="1" value="1" required>
+              </div>
+              <div class="form-group">
+                <label>Fecha *</label>
+                <input type="date" id="venta-fecha" required>
+              </div>
+            </div>
+            <button type="submit" class="btn-neon">Registrar</button>
+          </form>
+        </div>
+        <div class="subsection-header">
+          <h3>Historial</h3>
+          <div class="month-nav small">
+            <button id="ventas-prev" class="month-btn">‹</button>
+            <span id="ventas-label" class="month-label">—</span>
+            <button id="ventas-next" class="month-btn">›</button>
+          </div>
+        </div>
+        <div id="ventas-list"></div>
+      </section>
+
+      <!-- Gastos -->
+      <section id="section-gastos" class="section">
+        <div class="section-header"><h2>Gastos Extras</h2></div>
+        <div class="form-card">
+          <h3>Registrar gasto</h3>
+          <form id="gasto-form">
+            <div class="form-row">
+              <div class="form-group" style="flex:2">
+                <label>Concepto *</label>
+                <input type="text" id="gasto-concepto" placeholder="Ej: Tinta DTF, packaging..." required>
+              </div>
+              <div class="form-group">
+                <label>Monto (Gs) *</label>
+                <input type="number" id="gasto-monto" min="0" placeholder="0" required>
+              </div>
+              <div class="form-group">
+                <label>Fecha *</label>
+                <input type="date" id="gasto-fecha" required>
+              </div>
+            </div>
+            <button type="submit" class="btn-neon">Registrar</button>
+          </form>
+        </div>
+        <div class="subsection-header">
+          <h3>Historial</h3>
+          <div class="month-nav small">
+            <button id="gastos-prev" class="month-btn">‹</button>
+            <span id="gastos-label" class="month-label">—</span>
+            <button id="gastos-next" class="month-btn">›</button>
+          </div>
+        </div>
+        <div id="gastos-list"></div>
+      </section>
+
+      <!-- Reportes -->
+      <section id="section-reportes" class="section">
+        <div class="section-header">
+          <h2>Reportes</h2>
+          <div class="month-nav">
+            <button id="rep-prev" class="month-btn">‹</button>
+            <span id="rep-label" class="month-label">—</span>
+            <button id="rep-next" class="month-btn">›</button>
+          </div>
+        </div>
+        <div id="reportes-content"><div class="loading">Cargando...</div></div>
+        <button class="btn-neon" id="btn-export-csv" style="margin-top:1.5rem">⬇ Exportar CSV</button>
+      </section>
+
+      <!-- Configuración -->
+      <section id="section-configuracion" class="section">
+        <div class="section-header"><h2>Configuración</h2></div>
+        <div class="form-card" style="max-width:480px">
+          <h3>Gasto fijo mensual</h3>
+          <p class="hint">Alquiler, servicios, suscripciones. Se suma a los gastos extras para calcular la utilidad neta.</p>
+          <form id="config-form" style="margin-top:1.25rem">
+            <div class="form-group">
+              <label>Monto mensual (Gs)</label>
+              <input type="number" id="config-gasto-fijo" min="0" value="100000">
+            </div>
+            <button type="submit" class="btn-neon" id="config-btn">Guardar</button>
+          </form>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/productos.js"></script>
+  <script src="js/ventas.js"></script>
+  <script src="js/gastos.js"></script>
+  <script src="js/configuracion.js"></script>
+  <script src="js/reportes.js"></script>
+
+</body>
+</html>
